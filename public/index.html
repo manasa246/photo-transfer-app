@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Photo Transfer App</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 500px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f7f7f7;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    input[type="file"] {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #4caf50;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .progress-container {
+      width: 100%;
+      background: #ddd;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+    .progress-bar {
+      height: 12px;
+      width: 0%;
+      background: #4caf50;
+      border-radius: 6px;
+      transition: width 0.2s;
+    }
+    #status {
+      text-align: center;
+      margin-top: 10px;
+      font-weight: bold;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <h1>Photo Transfer</h1>
+
+  <form id="uploadForm" enctype="multipart/form-data">
+    <input type="file" name="photos" multiple>
+    <button type="submit">Upload Photos</button>
+  </form>
+
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <p id="status"></p>
+
+  <script>
+    const form = document.getElementById('uploadForm');
+    const progressBar = document.getElementById('progressBar');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const files = form.photos.files;
+      if (!files.length) return;
+
+      const data = new FormData();
+      for (let i = 0; i < files.length; i++) {
+        data.append('photos', files[i]);
+      }
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/upload');
+
+      xhr.upload.addEventListener('progress', (e) => {
+        if (e.lengthComputable) {
+          const percent = (e.loaded / e.total) * 100;
+          progressBar.style.width = percent + '%';
+        }
+      });
+
+      xhr.onload = () => {
+        if (xhr.status === 200) {
+          status.textContent = 'Photos uploaded successfully!';
+          progressBar.style.width = '0%';
+          form.reset();
+        } else {
+          status.textContent = 'Upload failed.';
+        }
+      };
+
+      xhr.send(data);
+    });
+  </script>
+</body>
+</html>
